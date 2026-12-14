@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Давай сьогодні цілуватися під снігопадом? ❄️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 18%, #2e3b68 0%, #192242 45%, #0d1226 100%);
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    /* Повноекранний снігопад */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Місячне сяйво та зірки */
+    .moon-glow {
+      position: fixed;
+      top: 6%;
+      right: 12%;
+      width: 110px;
+      height: 110px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 248, 225, 0.92) 0%, rgba(255, 236, 179, 0.35) 45%, rgba(255, 236, 179, 0) 72%);
+      box-shadow: 0 0 65px 22px rgba(253, 230, 138, 0.22);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .star {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 9999px;
+      animation: twinkle var(--duration, 3s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.85); }
+      50% { opacity: 0.95; transform: scale(1.25); }
+    }
+
+    /* Снігові кучугури знизу */
+    .snowdrifts {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 140px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Анімація зайчиків, які цілуються */
+    .bunny-left {
+      transform-origin: 115px 155px;
+      animation: kissLeft 3.4s ease-in-out infinite;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bunny-right {
+      transform-origin: 185px 155px;
+      animation: kissRight 3.4s ease-in-out infinite;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes kissLeft {
+      0%, 100% { transform: rotate(0deg) translateX(0px); }
+      40%, 60% { transform: rotate(7deg) translateX(6px); }
+    }
+
+    @keyframes kissRight {
+      0%, 100% { transform: rotate(0deg) translateX(0px); }
+      40%, 60% { transform: rotate(-7deg) translateX(-6px); }
+    }
+
+    /* Стан після натискання "Так" — зайчики притискаються ближче */
+    .celebrating .bunny-left {
+      animation: kissLeftHappy 1.8s ease-in-out infinite;
+    }
+
+    .celebrating .bunny-right {
+      animation: kissRightHappy 1.8s ease-in-out infinite;
+    }
+
+    @keyframes kissLeftHappy {
+      0%, 100% { transform: rotate(8deg) translateX(8px) scale(1.03); }
+      50% { transform: rotate(10deg) translateX(10px) scale(1.05); }
+    }
+
+    @keyframes kissRightHappy {
+      0%, 100% { transform: rotate(-8deg) translateX(-8px) scale(1.03); }
+      50% { transform: rotate(-10deg) translateX(-10px) scale(1.05); }
+    }
+
+    /* Сердечка над зайчиками */
+    .floating-heart {
+      opacity: 0;
+      animation: floatHeart 3.4s ease-in-out infinite;
+    }
+
+    .floating-heart-1 { animation-delay: 0.9s; }
+    .floating-heart-2 { animation-delay: 1.3s; }
+    .floating-heart-3 { animation-delay: 1.7s; }
+
+    @keyframes floatHeart {
+      0%, 25% { opacity: 0; transform: translateY(8px) scale(0.5); }
+      50% { opacity: 1; transform: translateY(-12px) scale(1); }
+      85% { opacity: 0.7; transform: translateY(-32px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-44px) scale(0.8); }
+    }
+
+    /* Скляна картка */
+    .glass-card {
+      background: rgba(19, 28, 56, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 50px rgba(6, 10, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Пульсуюче сяйво кнопки "Так" */
+    .yes-btn {
+      background: linear-gradient(135deg, #ff5e8e 0%, #ff758c 50%, #c06cf5 100%);
+      box-shadow: 0 10px 28px rgba(255, 94, 142, 0.42);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+
+    .yes-btn:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 14px 34px rgba(255, 94, 142, 0.6);
+    }
+
+    .yes-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Плавний рух кнопки "Ні" */
+    #noBtn {
+      transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease, background-color 0.2s ease;
+    }
+
+    /* Вибух сердечок при святкуванні */
+    .burst-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      animation: burstFly var(--dur, 1.8s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.4) rotate(0deg);
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(var(--rot));
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center px-4 py-6 relative">
+
+  <!-- Аудіоплеєр для зимової мелодії (файл winter-melody.mp3 має бути в корені репозиторію поруч з index.html) -->
+  <audio id="bgMusic" src="./winter-melody.mp3" loop preload="auto"></audio>
+
+  <!-- Кнопка керування звуком -->
+  <button
+    id="musicToggleBtn"
+    type="button"
+    aria-label="Увімкнути або вимкнути музику"
+    title="Керування мелодією"
+    class="fixed top-4 left-4 z-30 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-xs font-medium text-slate-100 shadow-lg transition-all duration-200 cursor-pointer"
+  >
+    <span id="musicIcon" class="text-sm">🔇</span>
+    <span id="musicLabel">Мелодія вимк.</span>
+  </button>
+
+  <!-- Місяць та зірки на фоні -->
+  <div class="moon-glow" aria-hidden="true"></div>
+  <div id="starsLayer" class="stars-layer" aria-hidden="true"></div>
+
+  <!-- Полотно для анімації снігопаду -->
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- Снігові кучугури на задньому плані знизу -->
+  <svg class="snowdrifts" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="rgba(226, 238, 255, 0.16)" d="M0,75 C320,135 540,25 900,85 C1180,130 1320,60 1440,80 L1440,160 L0,160 Z"></path>
+    <path fill="rgba(241, 247, 255, 0.28)" d="M0,105 C280,55 620,145 980,95 C1200,65 1340,115 1440,100 L1440,160 L0,160 Z"></path>
+  </svg>
+
+  <!-- Основний контейнер сцени -->
+  <main id="sceneContainer" class="relative z-10 w-full max-w-md flex flex-col items-center justify-center my-auto">
+
+    <!-- Сцена із закоханими зайчиками прямо над карткою -->
+    <div class="relative w-64 h-44 sm:w-72 sm:h-48 -mb-5 z-20 pointer-events-none select-none flex items-end justify-center">
+      <svg viewBox="0 0 300 205" class="w-full h-full drop-shadow-[0_10px_22px_rgba(0,0,0,0.45)]" aria-label="Закохані зайчики цілуються під снігом">
+        <defs>
+          <radialGradient id="bunnyGlow" cx="50%" cy="65%" r="50%">
+            <stop offset="0%" stop-color="#ff8fb1" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#ff8fb1" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="scarfPink" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff6b9d" />
+            <stop offset="100%" stop-color="#e11d48" />
+          </linearGradient>
+          <linearGradient id="scarfBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#60a5fa" />
+            <stop offset="100%" stop-color="#3b82f6" />
+          </linearGradient>
+        </defs>
+
+        <!-- М'яке романтичне сяйво навколо зайчиків -->
+        <ellipse cx="150" cy="135" rx="115" ry="62" fill="url(#bunnyGlow)" />
+
+        <!-- Сердечка, що злітають під час поцілунку -->
+        <g class="floating-heart floating-heart-1">
+          <path d="M150 56 C150 51, 142 48, 142 54 C142 59, 150 64, 150 64 C150 64, 158 59, 158 54 C158 48, 150 51, 150 56 Z" fill="#ff5e8e" />
+        </g>
+        <g class="floating-heart floating-heart-2">
+          <path d="M136 42 C136 38, 130 36, 130 40 C130 44, 136 48, 136 48 C136 48, 142 44, 142 40 C142 36, 136 38, 136 42 Z" fill="#fda4af" />
+        </g>
+        <g class="floating-heart floating-heart-3">
+          <path d="M165 40 C165 36, 159 34, 159 38 C159 42, 165 46, 165 46 C165 46, 171 42, 171 38 C171 34, 165 36, 165 40 Z" fill="#fb7185" />
+        </g>
+
+        <!-- Сніговий пагорб під лапками зайчиків -->
+        <ellipse cx="150" cy="186" rx="115" ry="15" fill="#e2e8f0" opacity="0.92" />
+        <ellipse cx="150" cy="184" rx="95" ry="10" fill="#ffffff" />
+
+        <!-- ЛІВИЙ ЗАЙЧИК -->
+        <g class="bunny-left">
+          <ellipse cx="96" cy="54" rx="9" ry="30" transform="rotate(-14 96 54)" fill="#f8fafc" />
+          <ellipse cx="96" cy="55" rx="4.5" ry="21" transform="rotate(-14 96 55)" fill="#fbcfe8" />
+          <ellipse cx="111" cy="52" rx="9" ry="30" transform="rotate(-3 111 52)" fill="#ffffff" />
+          <ellipse cx="111" cy="53" rx="4.5" ry="21" transform="rotate(-3 111 53)" fill="#fbcfe8" />
+
+          <circle cx="77" cy="162" r="10" fill="#ffffff" />
+          <ellipse cx="106" cy="148" rx="27" ry="34" fill="#ffffff" />
+          <circle cx="112" cy="100" r="26" fill="#ffffff" />
+          <ellipse cx="122" cy="107" rx="6.5" ry="4" fill="#fda4af" opacity="0.75" />
+          <path d="M113 95 Q118 90 123 95" stroke="#334155" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <circle cx="137" cy="101" r="3.2" fill="#fb7185" />
+
+          <path d="M89 121 Q112 130 133 120" stroke="url(#scarfBlue)" stroke-width="11" stroke-linecap="round" fill="none" />
+          <path d="M96 124 L89 149" stroke="url(#scarfBlue)" stroke-width="9" stroke-linecap="round" />
+          <path d="M104 125 L100 146" stroke="#93c5fd" stroke-width="7" stroke-linecap="round" />
+
+          <ellipse cx="127" cy="147" rx="10" ry="7" transform="rotate(-12 127 147)" fill="#f1f5f9" />
+        </g>
+
+        <!-- ПРАВИЙ ЗАЙЧИК -->
+        <g class="bunny-right">
+          <ellipse cx="204" cy="54" rx="9" ry="30" transform="rotate(14 204 54)" fill="#f8fafc" />
+          <ellipse cx="204" cy="55" rx="4.5" ry="21" transform="rotate(14 204 55)" fill="#fbcfe8" />
+          <ellipse cx="189" cy="52" rx="9" ry="30" transform="rotate(3 189 52)" fill="#ffffff" />
+          <ellipse cx="189" cy="53" rx="4.5" ry="21" transform="rotate(3 189 53)" fill="#fbcfe8" />
+
+          <circle cx="223" cy="162" r="10" fill="#ffffff" />
+          <ellipse cx="194" cy="148" rx="27" ry="34" fill="#ffffff" />
+          <circle cx="188" cy="100" r="26" fill="#ffffff" />
+          <ellipse cx="178" cy="107" rx="6.5" ry="4" fill="#fda4af" opacity="0.75" />
+          <path d="M177 95 Q182 90 187 95" stroke="#334155" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <path d="M187 94 L190 91" stroke="#334155" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="163" cy="101" r="3.2" fill="#fb7185" />
+
+          <path d="M167 120 Q188 130 211 121" stroke="url(#scarfPink)" stroke-width="11" stroke-linecap="round" fill="none" />
+          <path d="M204 124 L211 149" stroke="url(#scarfPink)" stroke-width="9" stroke-linecap="round" />
+          <path d="M196 125 L200 146" stroke="#fda4af" stroke-width="7" stroke-linecap="round" />
+
+          <ellipse cx="173" cy="147" rx="10" ry="7" transform="rotate(12 173 147)" fill="#f1f5f9" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Скляна романтична картка -->
+    <section class="glass-card w-full rounded-3xl p-6 sm:p-8 text-center relative overflow-visible">
+
+      <!-- ЕКРАН 1: Запитання -->
+      <div id="questionView" class="transition-all duration-300">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-pink-200 mb-4">
+          <span>❄️</span>
+          <span>Зимовий вечір для нас двох</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-bold text-white leading-snug tracking-tight mb-7">
+          Давай сьогодні цілуватися під снігопадом?
+        </h1>
+
+        <!-- Ігрова зона для кнопок -->
+        <div id="buttonsArena" class="relative w-full h-32 sm:h-28 flex items-center justify-center gap-4 sm:gap-6">
+          <button
+            id="yesBtn"
+            type="button"
+            class="yes-btn relative z-20 px-8 py-3.5 rounded-full text-white font-semibold text-base sm:text-lg tracking-wide cursor-pointer"
+          >
+            Так ❤️
+          </button>
+
+          <button
+            id="noBtn"
+            type="button"
+            class="z-20 px-6 py-3 rounded-full bg-white/15 hover:bg-white/20 border border-white/20 text-slate-200 font-medium text-sm sm:text-base cursor-pointer shadow-md"
+          >
+            Ні
+          </button>
+        </div>
+
+        <p id="teaseHint" class="text-xs text-pink-200/80 min-h-[1.25rem] mt-1 transition-opacity duration-200"></p>
+      </div>
+
+      <!-- ЕКРАН 2: Святкування та відправка "Я згодна" у Viber -->
+      <div id="celebrateView" class="hidden opacity-0 transition-opacity duration-500">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-pink-500/20 border border-pink-400/30 text-2xl mb-3 animate-bounce">
+          💖
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-bold text-white leading-snug mb-2">
+          Ура! Тоді чекаю на тебе під снігопадом ❤️
+        </h2>
+
+        <p class="text-slate-300 text-sm sm:text-base mb-5 leading-relaxed">
+          Натисни кнопку нижче, щоб надіслати мені у Viber повідомлення <span class="text-pink-200 font-semibold">«Я згодна»</span>:
+        </p>
+
+        <!-- Основна кнопка Viber -->
+        <div class="flex flex-col gap-3">
+          <a
+            id="viberDirectBtn"
+            href="viber://forward?text=%D0%AF%20%D0%B7%D0%B3%D0%BE%D0%B4%D0%BD%D0%B0"
+            class="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#7360f2] hover:bg-[#624ee8] active:scale-[0.98] text-white font-semibold text-base shadow-lg shadow-indigo-500/35 transition-all duration-200"
+          >
+            <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11.4 0C5.5 0 1 4.2 1 9.8c0 3.1 1.4 5.9 3.8 7.7v3.9c0 .5.6.8 1 .5l3.4-2.4c.7.1 1.5.2 2.2.2 5.9 0 10.4-4.2 10.4-9.8S17.3 0 11.4 0zm5.3 13.7c-.2.6-1.2 1.2-1.7 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.3.6.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.3-.3.5-.2.2-.3.4-.5.5-.2.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.3.7-.2.3.1 1.8.9 2.1 1 .3.2.5.2.6.4.1.2.1.8-.1 1.4z"/>
+            </svg>
+            <span>Надіслати «Я згодна» у Viber</span>
+          </a>
+
+          <!-- Резервна кнопка копіювання тексту -->
+          <button
+            id="copyTextBtn"
+            type="button"
+            class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.98] border border-white/15 text-slate-100 font-medium text-sm transition-all duration-200 cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-pink-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBtnLabel">Скопіювати «Я згодна»</span>
+          </button>
+        </div>
+
+        <!-- Необов'язкове поле для номера телефону -->
+        <div class="mt-4 pt-3 border-t border-white/10">
+          <button
+            id="togglePhoneBtn"
+            type="button"
+            class="text-xs text-slate-400 hover:text-pink-200 transition-colors cursor-pointer"
+          >
+            Або вказати номер отримувача для прямого чату ▾
+          </button>
+
+          <div id="phoneInputWrapper" class="hidden mt-2.5 flex items-center gap-2">
+            <input
+              id="recipientPhone"
+              type="tel"
+              inputmode="tel"
+              placeholder="Напр. 380991234567"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-900/60 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-400"
+            />
+            <button
+              id="openDirectChatBtn"
+              type="button"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-pink-500/80 hover:bg-pink-500 text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Чат
+            </button>
+          </div>
+        </div>
+
+        <p id="statusFeedback" class="text-xs text-emerald-300 mt-2.5 min-h-[1rem] opacity-0 transition-opacity duration-200"></p>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. ГЕНЕРАЦІЯ МЕРЕХТЛИВИХ ЗІРОК НА НЕБІ
+    // =========================================================
+    const starsLayer = document.getElementById('starsLayer');
+    const starCount = window.innerWidth < 640 ? 35 : 65;
+
+    for (let i = 0; i < starCount; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 2.4 + 1;
+      star.style.width = `${size}px`;
+      star.style.height = `${size}px`;
+      star.style.left = `${Math.random() * 100}%`;
+      star.style.top = `${Math.random() * 68}%`;
+      star.style.setProperty('--duration', `${(Math.random() * 3 + 2).toFixed(1)}s`);
+      star.style.setProperty('--delay', `${(Math.random() * 4).toFixed(1)}s`);
+      starsLayer.appendChild(star);
+    }
+
+    // =========================================================
+    // 2. ПЛАВНА БАГАТОШАРОВА АНІМАЦІЯ СНІГОПАДУ (HTML5 CANVAS)
+    // =========================================================
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+    let snowflakes = [];
+    let isCelebrating = false;
+
+    function createSnowflakes() {
+      const count = Math.min(160, Math.floor((width * height) / 7500));
+      snowflakes = [];
+      for (let i = 0; i < count; i++) {
+        const depth = Math.random();
+        snowflakes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: 1.2 + depth * 3.4,
+          speedY: 0.6 + depth * 1.9,
+          speedX: (Math.random() - 0.5) * 0.6,
+          swayAngle: Math.random() * Math.PI * 2,
+          swaySpeed: 0.01 + Math.random() * 0.02,
+          opacity: 0.25 + depth * 0.7
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      createSnowflakes();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    createSnowflakes();
+
+    function animateSnow() {
+      ctx.clearRect(0, 0, width, height);
+      const speedMultiplier = isCelebrating ? 1.45 : 1;
+
+      for (let i = 0; i < snowflakes.length; i++) {
+        const flake = snowflakes[i];
+        flake.swayAngle += flake.swaySpeed;
+        flake.y += flake.speedY * speedMultiplier;
+        flake.x += Math.sin(flake.swayAngle) * 0.65 + flake.speedX;
+
+        if (flake.y > height + 10) {
+          flake.y = -10;
+          flake.x = Math.random() * width;
+        }
+        if (flake.x > width + 10) flake.x = -10;
+        if (flake.x < -10) flake.x = width + 10;
+
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animateSnow);
+    }
+
+    animateSnow();
+
+    // =========================================================
+    // 3. ГРАЙЛИВА КНОПКА "НІ", ЩО ВТІКАЄ ВІД НАТИСКАННЯ
+    // =========================================================
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const buttonsArena = document.getElementById('buttonsArena');
+    const teaseHint = document.getElementById('teaseHint');
+
+    const playfulPhrases = [
+      'Точно ні? 🙈',
+      'Подумай ще 😉',
+      'Не втечеш! ❄️',
+      'Сніг вже чекає ✨',
+      'Спробуй натиснути «Так» 💕',
+      'Ой, промах! 🐇'
+    ];
+    let dodgeCount = 0;
+
+    function dodgeNoButton(e) {
+      if (e) e.preventDefault();
+
+      const arenaRect = buttonsArena.getBoundingClientRect();
+      const yesRect = yesBtn.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+
+      const maxX = Math.max(8, arenaRect.width - noRect.width - 8);
+      const maxY = Math.max(8, arenaRect.height - noRect.height - 8);
+
+      let targetX = 0;
+      let targetY = 0;
+      let attempts = 0;
+
+      do {
+        targetX = Math.floor(Math.random() * maxX);
+        targetY = Math.floor(Math.random() * maxY);
+
+        const candidateLeft = arenaRect.left + targetX;
+        const candidateRight = candidateLeft + noRect.width;
+        const candidateTop = arenaRect.top + targetY;
+        const candidateBottom = candidateTop + noRect.height;
+
+        const overlapsYes = !(
+          candidateRight < yesRect.left - 10 ||
+          candidateLeft > yesRect.right + 10 ||
+          candidateBottom < yesRect.top - 10 ||
+          candidateTop > yesRect.bottom + 10
+        );
+
+        if (!overlapsYes) break;
+        attempts++;
+      } while (attempts < 25);
+
+      noBtn.style.position = 'absolute';
+      noBtn.style.left = `${targetX}px`;
+      noBtn.style.top = `${targetY}px`;
+
+      const phrase = playfulPhrases[dodgeCount % playfulPhrases.length];
+      noBtn.textContent = phrase;
+      teaseHint.textContent = dodgeCount >= 2 ? 'Здається, вибір очевидний 💫' : '';
+      dodgeCount++;
+
+      const yesScale = Math.min(1.18, 1 + dodgeCount * 0.03);
+      yesBtn.style.transform = `scale(${yesScale})`;
+    }
+
+    noBtn.addEventListener('mouseenter', dodgeNoButton);
+    noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+    noBtn.addEventListener('click', dodgeNoButton);
+
+    // =========================================================
+    // 4. ВИБУХ СЕРДЕЧОК І СНІЖИНОК + ЗАПУСК МЕЛОДІЇ ПРИ НАТИСКАННІ "ТАК"
+    // =========================================================
+    const sceneContainer = document.getElementById('sceneContainer');
+    const questionView = document.getElementById('questionView');
+    const celebrateView = document.getElementById('celebrateView');
+    const bgMusic = document.getElementById('bgMusic');
+    const musicToggleBtn = document.getElementById('musicToggleBtn');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicLabel = document.getElementById('musicLabel');
+
+    function updateMusicUI(isPlaying) {
+      musicIcon.textContent = isPlaying ? '🎵' : '🔇';
+      musicLabel.textContent = isPlaying ? 'Мелодія грає' : 'Мелодія вимк.';
+      musicToggleBtn.classList.toggle('border-pink-400/50', isPlaying);
+      musicToggleBtn.classList.toggle('bg-pink-500/20', isPlaying);
+    }
+
+    function playWinterMelody() {
+      if (!bgMusic) return;
+      bgMusic.volume = 0.7;
+      bgMusic.play()
+        .then(() => updateMusicUI(true))
+        .catch(() => updateMusicUI(false));
+    }
+
+    musicToggleBtn.addEventListener('click', () => {
+      if (!bgMusic) return;
+      if (bgMusic.paused) {
+        playWinterMelody();
+      } else {
+        bgMusic.pause();
+        updateMusicUI(false);
+      }
+    });
+
+    function launchCelebrationBurst() {
+      const emojis = ['❤️', '💖', '❄️', '✨', '💕', '🐇'];
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+
+      for (let i = 0; i < 34; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'burst-particle';
+        particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        particle.style.left = `${centerX}px`;
+        particle.style.top = `${centerY}px`;
+        particle.style.fontSize = `${Math.floor(Math.random() * 16 + 16)}px`;
+
+        const angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.4;
+        const distance = 90 + Math.random() * 210;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance - 40;
+        const rot = `${(Math.random() - 0.5) * 140}deg`;
+
+        particle.style.setProperty('--tx', `${tx}px`);
+        particle.style.setProperty('--ty', `${ty}px`);
+        particle.style.setProperty('--rot', rot);
+        particle.style.setProperty('--dur', `${(1.3 + Math.random() * 0.8).toFixed(2)}s`);
+
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 2200);
+      }
+    }
+
+    yesBtn.addEventListener('click', () => {
+      isCelebrating = true;
+      sceneContainer.classList.add('celebrating');
+      playWinterMelody();
+      launchCelebrationBurst();
+
+      questionView.classList.add('opacity-0', 'scale-95');
+      setTimeout(() => {
+        questionView.classList.add('hidden');
+        celebrateView.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          celebrateView.classList.remove('opacity-0');
+        });
+      }, 220);
+    });
+
+    // =========================================================
+    // 5. ІНТЕГРАЦІЯ З VIBER ТА КОПІЮВАННЯ ТЕКСТУ "Я ЗГОДНА"
+    // =========================================================
+    const copyTextBtn = document.getElementById('copyTextBtn');
+    const copyBtnLabel = document.getElementById('copyBtnLabel');
+    const statusFeedback = document.getElementById('statusFeedback');
+    const togglePhoneBtn = document.getElementById('togglePhoneBtn');
+    const phoneInputWrapper = document.getElementById('phoneInputWrapper');
+    const recipientPhone = document.getElementById('recipientPhone');
+    const openDirectChatBtn = document.getElementById('openDirectChatBtn');
+
+    function showFeedback(message) {
+      statusFeedback.textContent = message;
+      statusFeedback.classList.remove('opacity-0');
+      clearTimeout(statusFeedback._timer);
+      statusFeedback._timer = setTimeout(() => {
+        statusFeedback.classList.add('opacity-0');
+      }, 3200);
+    }
+
+    copyTextBtn.addEventListener('click', () => {
+      const textToCopy = 'Я згодна';
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = textToCopy;
+      tempTextarea.setAttribute('readonly', '');
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.left = '-9999px';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+
+      try {
+        document.execCommand('copy');
+        copyBtnLabel.textContent = 'Скопійовано!';
+        showFeedback('Текст «Я згодна» скопійовано! Можеш вставити у Viber 💜');
+        setTimeout(() => {
+          copyBtnLabel.textContent = 'Скопіювати «Я згодна»';
+        }, 2500);
+      } catch (err) {
+        showFeedback('Напиши у Viber: Я згодна');
+      } finally {
+        document.body.removeChild(tempTextarea);
+      }
+    });
+
+    togglePhoneBtn.addEventListener('click', () => {
+      phoneInputWrapper.classList.toggle('hidden');
+      if (!phoneInputWrapper.classList.contains('hidden')) {
+        recipientPhone.focus();
+      }
+    });
+
+    openDirectChatBtn.addEventListener('click', () => {
+      const cleanedPhone = recipientPhone.value.replace(/[^\d]/g, '');
+      if (cleanedPhone.length < 10) {
+        showFeedback('Введи номер у міжнародному форматі (наприклад, 380991234567)');
+        return;
+      }
+      const encodedText = encodeURIComponent('Я згодна');
+      window.location.href = `viber://chat?number=%2B${cleanedPhone}&draft=${encodedText}`;
+    });
+  </script>
+</body>
+</html>
